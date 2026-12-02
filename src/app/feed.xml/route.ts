@@ -3,6 +3,8 @@ import { fetchArticles } from "@/lib/articles.server";
 import { SITE_NAME } from "@/lib/constants";
 import { absoluteUrl } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -15,13 +17,17 @@ function escapeXml(value: string): string {
 export async function GET() {
   const articles = await fetchArticles();
   const siteUrl = absoluteUrl("/");
+  const lastBuildDate = articles.reduce((latest, article) => {
+    const timestamp = Date.parse(article.updatedAt || article.publishedAt);
+    return Number.isFinite(timestamp) && timestamp > latest ? timestamp : latest;
+  }, Date.parse("2024-11-01T00:00:00.000Z"));
 
   const items = articles
     .map((article) => {
       const url = absoluteUrl(getArticleUrl(article));
       const pubDate = article.publishedAt
         ? new Date(article.publishedAt).toUTCString()
-        : new Date().toUTCString();
+        : new Date(lastBuildDate).toUTCString();
 
       return `
     <item>
@@ -42,7 +48,7 @@ export async function GET() {
     <link>${siteUrl}</link>
     <description>Science-backed insights on nutrition, biohacking, neuroscience, wellness, lifestyle, and longevity.</description>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${new Date(lastBuildDate).toUTCString()}</lastBuildDate>
     <atom:link href="${absoluteUrl("/feed.xml")}" rel="self" type="application/rss+xml" />
     ${items}
   </channel>

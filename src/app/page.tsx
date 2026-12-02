@@ -18,7 +18,8 @@ export const metadata = buildPageMetadata({
   path: "/",
 });
 
-export const revalidate = 300;
+// Articles are bundled with each deployment, so requests do not need to regenerate this page.
+export const revalidate = false;
 
 export default async function Home() {
   const articles = await fetchArticles();

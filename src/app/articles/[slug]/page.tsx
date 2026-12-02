@@ -39,7 +39,8 @@ interface Params {
   slug: string;
 }
 
-export const revalidate = 3600;
+// Article content changes only when the bundled JSON files are redeployed.
+export const revalidate = false;
 
 export async function generateStaticParams() {
   const slugs = await getAllArticleSlugs();
