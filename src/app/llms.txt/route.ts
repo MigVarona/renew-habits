@@ -3,7 +3,7 @@ import { fetchArticles } from "@/lib/articles.server";
 import { SITE_NAME, SITE_DESCRIPTION, CATEGORIES } from "@/lib/constants";
 import { absoluteUrl } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const dynamic = "force-static";
 
 export async function GET() {
   const articles = await fetchArticles();

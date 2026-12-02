@@ -13,7 +13,8 @@ interface Params {
   tag: string;
 }
 
-export const revalidate = 3600;
+// Tag pages read the same bundled article files until the next deployment.
+export const revalidate = false;
 
 export async function generateStaticParams() {
   const tags = await getAllTags();
